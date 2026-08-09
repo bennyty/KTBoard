@@ -6,7 +6,10 @@ import {
   LADDER_ACCESSIBLE_SPACING_IN,
 } from '@/model/constants'
 import { equipmentName, rectCorners } from '@/rules/equipment'
-import { arrowLengthIn, COLOR_HEX, formatInches } from '@/planning/objects'
+import { arrowLengthIn, COLOR_HEX, formatInches, isDoorRect } from '@/planning/objects'
+
+/** Custom cursor: a door icon, hotspot centred, falling back to the pointer. */
+const DOOR_OPEN_CURSOR = 'url(/KTBoard/Fa7SolidDoorClosed.svg) 16 16, pointer'
 
 /** Renders Slide Objects in killzone-inch coordinates (inside the Board's scaling <g>). */
 
@@ -351,6 +354,7 @@ export function ObjectsLayer({
   onObjectPointerDown,
   onArrowHandlePointerDown,
   onRotateHandlePointerDown,
+  onObjectDoubleClick,
 }: {
   objects: SlideObject[]
   selectedId?: string
@@ -363,16 +367,23 @@ export function ObjectsLayer({
   onObjectPointerDown?: (id: string, e: React.PointerEvent) => void
   onArrowHandlePointerDown?: (id: string, end: 'start' | 'end', e: React.PointerEvent) => void
   onRotateHandlePointerDown?: (id: string, e: React.PointerEvent) => void
+  /** Fired on a door-opening rect (see `makeDoorRect`) when double-clicked, to remove it. */
+  onObjectDoubleClick?: (id: string) => void
 }) {
   return (
     <g>
       {objects.map((o) => {
         const selected = o.id === selectedId
+        const isDoor = isDoorRect(o)
         return (
           <g
             key={o.id}
-            onPointerDown={interactive && onObjectPointerDown ? (e) => onObjectPointerDown(o.id, e) : undefined}
-            style={{ cursor: interactive ? 'grab' : 'default', pointerEvents: interactive ? 'auto' : 'none' }}
+            onPointerDown={interactive && onObjectPointerDown && !isDoor ? (e) => onObjectPointerDown(o.id, e) : undefined}
+            onDoubleClick={interactive && isDoor ? () => onObjectDoubleClick?.(o.id) : undefined}
+            style={{
+              cursor: interactive ? (isDoor ? DOOR_OPEN_CURSOR : 'grab') : 'default',
+              pointerEvents: interactive ? 'auto' : 'none',
+            }}
           >
             {warningIds?.has(o.id) && o.kind === 'rect' && <EquipmentWarning o={o} />}
             <Shape o={o} selected={selected} />

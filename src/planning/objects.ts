@@ -4,6 +4,7 @@ import type {
   EllipseObject,
   ObjectColor,
   ObjectKind,
+  Polygon,
   RectObject,
   SlideObject,
   TextObject,
@@ -106,6 +107,43 @@ export function makeRect(center: Vec, rotationDeg: number, presetIndex: number, 
     color,
     label: preset.name,
   }
+}
+
+/** Marker color/label pair identifying a door-opening rect (see `makeDoorRect`),
+ *  as opposed to any other rect the user drew and happened to label "open". */
+export const DOOR_COLOR: ObjectColor = 'white'
+export const DOOR_LABEL = 'open'
+
+/** A white "open" rect matching an Accessible region's own footprint, dropped
+ *  by double-clicking that region with the select tool. Rotated 90° when the
+ *  region is taller than it is wide so the rect keeps the region's shape. */
+export function makeDoorRect(region: Polygon): RectObject {
+  const xs = region.map((p) => p.x)
+  const ys = region.map((p) => p.y)
+  const minX = Math.min(...xs)
+  const maxX = Math.max(...xs)
+  const minY = Math.min(...ys)
+  const maxY = Math.max(...ys)
+  const widthIn = maxX - minX
+  const heightIn = maxY - minY
+  const vertical = heightIn > widthIn
+  const longIn = Math.max(widthIn, heightIn)
+  const shortIn = Math.min(widthIn, heightIn)
+  return {
+    id: genId(),
+    kind: 'rect',
+    x: (minX + maxX) / 2,
+    y: (minY + maxY) / 2,
+    rotationDeg: vertical ? 90 : 0,
+    lengthMm: longIn / IN_PER_MM,
+    widthMm: shortIn / IN_PER_MM,
+    color: DOOR_COLOR,
+    label: DOOR_LABEL,
+  }
+}
+
+export function isDoorRect(o: SlideObject): o is RectObject {
+  return o.kind === 'rect' && o.label === DOOR_LABEL && o.color === DOOR_COLOR
 }
 
 export function makeArrow(start: Vec, end: Vec, color: ObjectColor = DEFAULT_OBJECT_COLOR): ArrowObject {

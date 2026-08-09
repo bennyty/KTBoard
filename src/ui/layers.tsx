@@ -31,10 +31,17 @@ function terrainStroke(piece: WorldPiece, selectedId?: string): string {
   return piece.pieceId === selectedId ? '#ffd54a' : 'rgba(230,230,230,0.8)'
 }
 
-export function TerrainLayer({ pieces, selectedId, onPiecePointerDown }: {
+/** Custom cursor: a door icon, hotspot centred, falling back to the pointer. */
+const DOOR_CLOSED_CURSOR = 'url(/KTBoard/Fa7SolidDoorOpen.svg) 16 16, pointer'
+
+export function TerrainLayer({ pieces, selectedId, onPiecePointerDown, interactive, onOpenDoor }: {
   pieces: WorldPiece[]
   selectedId?: string
   onPiecePointerDown?: (pieceId: string, e: React.PointerEvent) => void
+  /** When true (select tool active, board unlocked), Accessible regions can be
+   *  double-clicked to open a door. */
+  interactive?: boolean
+  onOpenDoor?: (region: Vec[]) => void
 }) {
   return (
     <g>
@@ -66,6 +73,8 @@ export function TerrainLayer({ pieces, selectedId, onPiecePointerDown }: {
               stroke="rgba(60,210,190,0.85)"
               strokeWidth={0.05}
               strokeDasharray="0.25 0.15"
+              onDoubleClick={interactive ? () => onOpenDoor?.(region) : undefined}
+              style={interactive ? { cursor: DOOR_CLOSED_CURSOR } : undefined}
             />
           ))}
         </g>

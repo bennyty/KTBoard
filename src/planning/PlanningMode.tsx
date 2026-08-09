@@ -14,7 +14,7 @@ import { EquipmentClearanceLayer, ObjectsLayer } from '@/ui/objectsLayer'
 import { isEquipment } from '@/rules/equipment'
 import { isSlideEmpty, usePlan } from './usePlan'
 import { useTunnelGenerator } from './useTunnelGenerator'
-import { ellipsePresetLabel, makeArrow, makeCircle, makeEllipse, makeRect, makeText, snapCircleSizeMm, snapEllipsePreset } from './objects'
+import { ellipsePresetLabel, makeArrow, makeCircle, makeDoorRect, makeEllipse, makeRect, makeText, snapCircleSizeMm, snapEllipsePreset } from './objects'
 import { PlanTab } from './PlanTab'
 import { TunnelTab } from './TunnelTab'
 import { clamp, constrainMarker0 } from '@/rules/tunnel'
@@ -485,7 +485,11 @@ export function PlanningMode() {
             onPointerUp={onBoardPointerUp}
           >
             <DropZoneLayer dropZones={map.dropZones} activeId={dropZone.id} />
-            <TerrainLayer pieces={pieces} />
+            <TerrainLayer
+              pieces={pieces}
+              interactive={interactive}
+              onOpenDoor={(region) => plan.addObject(makeDoorRect(region))}
+            />
             <ObjectiveLayer objectives={map.objectives} homeId={ctx.homeObjective?.id} />
             {markers && showTunnelRange[0] && <TunnelAuraLayer chain={markers} radius={MARKER_RADIUS_IN + (BASE_RADIUS_IN * 2)} />}
             {markers && showTunnelRange[1] && <TunnelAuraLayer chain={markers} radius={MARKER_RADIUS_IN + 2} fill />}
@@ -513,6 +517,7 @@ export function PlanningMode() {
               onObjectPointerDown={onObjectPointerDown}
               onArrowHandlePointerDown={onArrowHandlePointerDown}
               onRotateHandlePointerDown={onRotateHandlePointerDown}
+              onObjectDoubleClick={plan.deleteObject}
             />
           </Board>
         </div>
