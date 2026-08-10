@@ -1,7 +1,7 @@
 {
-  "id": "2025-nskz-5.1",
-  "name": "Non-Specific Killzone 5.1",
-  "killzone": "nskz",
+  "id": "2025-mechlen-5.1",
+  "name": "Mechlen 5.1",
+  "killzone": "mechlen",
   "image": "/KTBoard/maps/wtc/WTC25-KT3-MapPack.1.6-nskz5.1.webp",
   "widthIn": 30,
   "heightIn": 22,
@@ -15,27 +15,27 @@
   "placements": [
     {
       "pieceId": "piece-1785858700427",
-      "x": 9.205914201396316,
-      "y": 3.9300340592288836,
-      "rotationDeg": -92
+      "x": 9.053673741600079,
+      "y": 3.979745213308314,
+      "rotationDeg": -90
     },
     {
       "pieceId": "piece-1785858739863",
-      "x": 25.194577726419077,
-      "y": 5.176193613300925,
-      "rotationDeg": 179
+      "x": 25.240380424305894,
+      "y": 5.244897660131152,
+      "rotationDeg": 180
     },
     {
       "pieceId": "piece-1785858778481",
-      "x": 7.494007518103748,
-      "y": 16.814534781373574,
-      "rotationDeg": 177
+      "x": 7.502742217443687,
+      "y": 16.859020808244424,
+      "rotationDeg": 180
     },
     {
       "pieceId": "piece-1785858845125",
-      "x": 22.681779047805097,
+      "x": 22.613075000974867,
       "y": 17.169232153726377,
-      "rotationDeg": -3
+      "rotationDeg": 0
     },
     {
       "pieceId": "piece-1785858905703",
