@@ -560,6 +560,26 @@ export function AnnotationMode() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [tab, selectedPieceId])
 
+  // While the trace-vertex loupe is showing, arrow keys nudge the dragged
+  // vertex by 0.25 image pixels (finer than a mouse can reliably place it).
+  useEffect(() => {
+    if (!draggingVertex || dragTraceVertexIndex.current === null) return
+    function onKeyDown(e: KeyboardEvent) {
+      const i = dragTraceVertexIndex.current
+      if (i === null) return
+      const dxPx = e.key === 'ArrowLeft' ? -0.25 : e.key === 'ArrowRight' ? 0.25 : 0
+      const dyPx = e.key === 'ArrowUp' ? -0.25 : e.key === 'ArrowDown' ? 0.25 : 0
+      if (dxPx === 0 && dyPx === 0) return
+      e.preventDefault()
+      const dx = dxPx / draftMap.pxPerInchX
+      const dy = dyPx / draftMap.pxPerInchY
+      setTraceVertices((v) => v.map((p, k) => (k === i ? { x: r4(p.x + dx), y: r4(p.y + dy) } : p)))
+      setCursorIn((c) => (c ? { x: r4(c.x + dx), y: r4(c.y + dy) } : c))
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [draggingVertex, draftMap.pxPerInchX, draftMap.pxPerInchY])
+
   function patchPlacement(pieceId: string, patch: (pl: PiecePlacement) => Partial<PiecePlacement>) {
     setDraftMap((m) => ({
       ...m,
