@@ -11,7 +11,7 @@ import {
   type Polygon,
   type Vec,
 } from '@/model/types'
-import { IN_PER_MM, WALL_ACCESS_WIDTHS_MM } from '@/model/constants'
+import { IN_PER_MM, OBJECTIVE_RADIUS_IN, WALL_ACCESS_WIDTHS_MM } from '@/model/constants'
 import { catalogues, DEFAULT_MAP, getMap, maps } from '@/data/registry'
 import { calibrate, inchesToPx } from '@/geometry/transform'
 import { pointInPolygon, polygonCentroid, polygonToLocal, resolvePiece } from '@/geometry/polygon'
@@ -22,6 +22,8 @@ import {
   makePillarDef,
   makeWallAccessDef,
   makeWallDef,
+  objectiveGridFor,
+  snapObjective,
   snapPillar,
   snapToFineIntersection,
   snapWall,
@@ -187,6 +189,11 @@ export function AnnotationMode() {
   const [zoneAnchor, setZoneAnchor] = useState<AnchorEdge>('left')
   const [zoneName, setZoneName] = useState('')
 
+  // Drop zone selection + per-vertex dragging (each vertex snaps to the
+  // grid — the killzone's own grid, or the 1" fallback).
+  const [selectedDropZoneId, setSelectedDropZoneId] = useState<string | null>(null)
+  const dragDropZoneVertex = useRef<{ id: string; vertexIndex: number } | null>(null)
+
   const [importText, setImportText] = useState('')
   const [importError, setImportError] = useState<string | null>(null)
   const [draggingVertex, setDraggingVertex] = useState(false)
@@ -200,6 +207,7 @@ export function AnnotationMode() {
   )
   const wallAccessOptions = WALL_ACCESS_WIDTHS_MM[draftMap.killzone] ?? []
   const grid = gridFor(draftMap.killzone)
+  const objectiveGrid = objectiveGridFor(draftMap.killzone)
 
   // Switching killzone may invalidate the selected width; fall back to that
   // killzone's first named variant.
@@ -486,7 +494,7 @@ export function AnnotationMode() {
     }
   }
 
-  function onBoardPointerMove(pointerPos: Vec) {
+  function onBoardPointerMove(pointerPos: Vec, e: React.PointerEvent<SVGSVGElement>) {
     setCursorIn(pointerPos)
     if (dragTraceVertexIndex.current !== null) {
       const i = dragTraceVertexIndex.current
@@ -502,11 +510,23 @@ export function AnnotationMode() {
       }))
     } else if (dragObjective.current) {
       const id = dragObjective.current
-      // On gridded killzones, snap the objective centre to grid intersections.
-      const center = grid ? snapToFineIntersection(pointerPos, grid) : pointerPos
+      // Snap the objective to grid intersections — the killzone's own grid
+      // if it has one, otherwise a plain 1" fallback lattice — considering
+      // both its centre and its edges, so whichever is nearer the cursor's
+      // axis lands on the grid. Holding Shift disables the snap for free placement.
+      const center = e.shiftKey ? pointerPos : snapObjective(pointerPos, objectiveGrid, OBJECTIVE_RADIUS_IN)
       setDraftMap((m) => ({
         ...m,
         objectives: m.objectives.map((o) => (o.id === id ? { ...o, center } : o)),
+      }))
+    } else if (dragDropZoneVertex.current) {
+      const { id, vertexIndex } = dragDropZoneVertex.current
+      const vertex = snapToFineIntersection(pointerPos, objectiveGrid)
+      setDraftMap((m) => ({
+        ...m,
+        dropZones: m.dropZones.map((d) =>
+          d.id === id ? { ...d, polygon: d.polygon.map((v, i) => (i === vertexIndex ? vertex : v)) } : d,
+        ),
       }))
     }
   }
@@ -516,6 +536,7 @@ export function AnnotationMode() {
     dragTraceVertexIndex.current = null
     dragPiece.current = null
     dragObjective.current = null
+    dragDropZoneVertex.current = null
   }
 
   function onPiecePointerDown(pieceId: string, e: React.PointerEvent) {
@@ -536,6 +557,21 @@ export function AnnotationMode() {
     e.stopPropagation()
     setSelectedObjectiveId(id)
     dragObjective.current = id
+    ;((e.target as Element).closest('svg') as SVGSVGElement)?.setPointerCapture(e.pointerId)
+  }
+
+  function onDropZonePointerDown(id: string, e: React.PointerEvent) {
+    if (tab !== 'zones') return
+    e.stopPropagation()
+    setSelectedDropZoneId(id)
+    ;((e.target as Element).closest('svg') as SVGSVGElement)?.setPointerCapture(e.pointerId)
+  }
+
+  function onDropZoneVertexPointerDown(id: string, vertexIndex: number, e: React.PointerEvent) {
+    if (tab !== 'zones') return
+    e.stopPropagation()
+    setSelectedDropZoneId(id)
+    dragDropZoneVertex.current = { id, vertexIndex }
     ;((e.target as Element).closest('svg') as SVGSVGElement)?.setPointerCapture(e.pointerId)
   }
 
@@ -1010,7 +1046,7 @@ export function AnnotationMode() {
                 <option value="bottom">bottom</option>
               </Select>
             </Field>
-            <Hint>Click polygon vertices on the board.</Hint>
+            <Hint>Click polygon vertices on the board. Drag a vertex of an existing zone to move it; it snaps to the grid.</Hint>
             <Row>
               <Button
                 disabled={zoneVertices.length < 3}
@@ -1033,9 +1069,10 @@ export function AnnotationMode() {
             </Row>
             <List>
               {draftMap.dropZones.map((dz) => (
-                <ListItem key={dz.id}>
+                <ListItem key={dz.id} selected={dz.id === selectedDropZoneId}>
                   <Input
                     value={dz.name}
+                    onFocus={() => setSelectedDropZoneId(dz.id)}
                     onChange={(e) =>
                       setDraftMap((m) => ({
                         ...m,
@@ -1223,7 +1260,12 @@ export function AnnotationMode() {
           onPointerMove={onBoardPointerMove}
           onPointerUp={onBoardPointerUp}
         >
-          <DropZoneLayer dropZones={draftMap.dropZones} />
+          <DropZoneLayer
+            dropZones={draftMap.dropZones}
+            activeId={selectedDropZoneId ?? undefined}
+            onDropZonePointerDown={tab === 'zones' ? onDropZonePointerDown : undefined}
+            onDropZoneVertexPointerDown={tab === 'zones' ? onDropZoneVertexPointerDown : undefined}
+          />
           <TerrainLayer
             pieces={pieces}
             selectedId={selectedPieceId ?? undefined}

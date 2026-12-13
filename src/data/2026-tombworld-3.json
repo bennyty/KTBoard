@@ -1,0 +1,373 @@
+{
+  "id": "2026-tombworld-3",
+  "name": "Tomb World 3",
+  "killzone": "tombworld",
+  "image": "/KTBoard/maps/tombworld/tombworld2026_03.png",
+  "widthIn": 27.6875,
+  "heightIn": 23.875,
+  "pxPerInchX": 37.31,
+  "pxPerInchY": 37.5,
+  "originPx": {
+    "x": 1.45,
+    "y": 0.45
+  },
+  "draft": false,
+  "placements": [
+    {
+      "pieceId": "piece-1781845408586",
+      "x": 16.846725265640615,
+      "y": 15.743545139157288,
+      "rotationDeg": 540
+    },
+    {
+      "pieceId": "piece-1781845443318",
+      "x": 9.00893736672923,
+      "y": 9.910930167988429,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "piece-1781845472249",
+      "x": 20.39692098906212,
+      "y": 18.22021765074137,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "piece-1781845505666",
+      "x": 8.098852873423628,
+      "y": 17.710133322692844,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "piece-1781845532533",
+      "x": 19.556912149295048,
+      "y": 8.180126720934698,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "piece-1781845636484",
+      "x": 17.63927615955921,
+      "y": 22.579320468902587,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "piece-1781845636485",
+      "x": 5.806251594623441,
+      "y": 10.273793303969013,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 23.375,
+      "y": 6.21875,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 23.375,
+      "y": 17.65625,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 21.46875,
+      "y": 11.9375,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 17.65625,
+      "y": 11.9375,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 15.75,
+      "y": 10.03125,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 17.65625,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 13.84375,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 6.21875,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 4.3125,
+      "y": 10.03125,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 4.3125,
+      "y": 17.65625,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 11.9375,
+      "y": 21.46875,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 11.9375,
+      "y": 13.84375,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 10.03125,
+      "y": 11.9375,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 6.21875,
+      "y": 11.9375,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall-access-35",
+      "x": 4.3125,
+      "y": 13.84375,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall-access-35",
+      "x": 4.3125,
+      "y": 6.21875,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall-access-35",
+      "x": 23.375,
+      "y": 13.84375,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall-access-35",
+      "x": 23.375,
+      "y": 2.40625,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall-access-32",
+      "x": 10.03125,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall-access-32",
+      "x": 15.75,
+      "y": 6.21875,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall-access-32",
+      "x": 23.375,
+      "y": 10.03125,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall-access-32",
+      "x": 23.375,
+      "y": 21.46875,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall-access-32",
+      "x": 11.9375,
+      "y": 17.65625,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-wall-access-32",
+      "x": 4.3125,
+      "y": 21.46875,
+      "rotationDeg": 90
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 4.3125,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 8.125,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 15.75,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 19.5625,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 23.375,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 23.375,
+      "y": 11.9375,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 23.375,
+      "y": 15.75,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 23.375,
+      "y": 19.5625,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 23.375,
+      "y": 23.375,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 15.75,
+      "y": 11.9375,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 11.9375,
+      "y": 11.9375,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 4.3125,
+      "y": 11.9375,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 4.3125,
+      "y": 19.5625,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 11.9375,
+      "y": 19.5625,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 11.9375,
+      "y": 23.375,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 4.3125,
+      "y": 23.375,
+      "rotationDeg": 0
+    }
+  ],
+  "dropZones": [
+    {
+      "id": "dz-98964",
+      "name": "Orange (west)",
+      "polygon": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 4.3125,
+          "y": 0
+        },
+        {
+          "x": 4.3125,
+          "y": 23.875
+        },
+        {
+          "x": 0,
+          "y": 23.875
+        }
+      ],
+      "anchorEdge": "left"
+    },
+    {
+      "id": "dz-17664",
+      "name": "Grey (east)",
+      "polygon": [
+        {
+          "x": 23.375,
+          "y": 0
+        },
+        {
+          "x": 27.6875,
+          "y": 0
+        },
+        {
+          "x": 27.6875,
+          "y": 23.875
+        },
+        {
+          "x": 23.375,
+          "y": 23.875
+        }
+      ],
+      "anchorEdge": "right"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "obj-west",
+      "role": "other",
+      "center": {
+        "x": 20.53492739704779,
+        "y": 4.371082807064057
+      }
+    },
+    {
+      "id": "obj-east",
+      "role": "other",
+      "center": {
+        "x": 7.33759842519685,
+        "y": 19.5625
+      }
+    },
+    {
+      "id": "obj-south",
+      "role": "center",
+      "center": {
+        "x": 13.84375,
+        "y": 11.9375
+      }
+    }
+  ]
+}

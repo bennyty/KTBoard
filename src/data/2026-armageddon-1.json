@@ -1,0 +1,98 @@
+{
+  "id": "2026-armageddon-1",
+  "name": "Armageddon 1",
+  "killzone": "armageddon",
+  "image": "/KTBoard/maps/armageddon/armageddon2026_01.png",
+  "widthIn": 30,
+  "heightIn": 22,
+  "pxPerInchX": 34.54,
+  "pxPerInchY": 34.54,
+  "originPx": {
+    "x": 1,
+    "y": 0
+  },
+  "draft": false,
+  "placements": [
+    {
+      "pieceId": "piece-1797177128199",
+      "x": 22.114974075645584,
+      "y": 17.894569704600087,
+      "rotationDeg": 0
+    }
+  ],
+  "dropZones": [
+    {
+      "id": "dz-645",
+      "name": "Blue (north)",
+      "polygon": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 30,
+          "y": 0
+        },
+        {
+          "x": 30,
+          "y": 3
+        },
+        {
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "anchorEdge": "top"
+    },
+    {
+      "id": "dz-26727",
+      "name": "Orange (south)",
+      "polygon": [
+        {
+          "x": 0,
+          "y": 19
+        },
+        {
+          "x": 30,
+          "y": 19
+        },
+        {
+          "x": 30,
+          "y": 22
+        },
+        {
+          "x": 0,
+          "y": 22
+        }
+      ],
+      "anchorEdge": "bottom"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "obj-west",
+      "role": "other",
+      "center": {
+        "x": 12.2,
+        "y": 14.75
+      }
+    },
+    {
+      "id": "obj-east",
+      "role": "other",
+      "center": {
+        "x": 13.20430966137705,
+        "y": 7.210269183940731
+      }
+    },
+    {
+      "id": "obj-south",
+      "role": "center",
+      "center": {
+        "x": 23.966836684561045,
+        "y": 11.033414988749506
+      },
+      "name": ""
+    }
+  ]
+}

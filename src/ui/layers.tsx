@@ -83,7 +83,12 @@ export function TerrainLayer({ pieces, selectedId, onPiecePointerDown, interacti
   )
 }
 
-export function DropZoneLayer({ dropZones, activeId }: { dropZones: DropZone[]; activeId?: string }) {
+export function DropZoneLayer({ dropZones, activeId, onDropZonePointerDown, onDropZoneVertexPointerDown }: {
+  dropZones: DropZone[]
+  activeId?: string
+  onDropZonePointerDown?: (id: string, e: React.PointerEvent) => void
+  onDropZoneVertexPointerDown?: (id: string, vertexIndex: number, e: React.PointerEvent) => void
+}) {
   return (
     <g>
       <defs>
@@ -94,14 +99,29 @@ export function DropZoneLayer({ dropZones, activeId }: { dropZones: DropZone[]; 
         </pattern>
       </defs>
       {dropZones.map((dz) => (
-        <polygon
-          key={dz.id}
-          points={polyPoints(dz.polygon)}
-          fill={dz.id === activeId ? 'url(#striped)' : 'transparent'}
-          stroke={dz.id === activeId ? 'rgba(80,160,255,0.9)' : 'rgba(150,150,150,0.5)'}
-          strokeWidth={0.05}
-          strokeDasharray="0.3 0.18"
-        />
+        <g key={dz.id}>
+          <polygon
+            points={polyPoints(dz.polygon)}
+            fill={dz.id === activeId ? 'url(#striped)' : 'transparent'}
+            stroke={dz.id === activeId ? 'rgba(80,160,255,0.9)' : 'rgba(150,150,150,0.5)'}
+            strokeWidth={0.05}
+            strokeDasharray="0.3 0.18"
+            onPointerDown={onDropZonePointerDown ? (e) => onDropZonePointerDown(dz.id, e) : undefined}
+            style={onDropZonePointerDown ? { cursor: 'pointer', pointerEvents: 'visiblePainted' } : undefined}
+          />
+          {onDropZoneVertexPointerDown &&
+            dz.polygon.map((v, i) => (
+              <circle
+                key={i}
+                cx={v.x}
+                cy={v.y}
+                r={0.12}
+                fill={dz.id === activeId ? '#80a0ff' : 'rgba(150,150,150,0.8)'}
+                style={{ cursor: 'grab' }}
+                onPointerDown={(e) => onDropZoneVertexPointerDown(dz.id, i, e)}
+              />
+            ))}
+        </g>
       ))}
     </g>
   )
@@ -273,7 +293,7 @@ export function GridLayer({
     }
     return <g stroke="rgba(80,220,120,0.5)" strokeWidth={0.02}>{lines}</g>
   }
-  if (killzone === 'volkus') {
+  if (killzone === 'volkus' || killzone === 'armageddon') {
     for (let x = 0; x <= widthIn; x++) {
       lines.push(<line key={`v${x}`} x1={x} y1={0} x2={x} y2={heightIn} />)
     }
