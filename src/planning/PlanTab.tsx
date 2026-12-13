@@ -425,12 +425,16 @@ export function PlanTab({
   renameSlide: (id: string, name: string) => void
   disabled: boolean
 }) {
+  const [showArchived, setShowArchived] = useState(false)
+  const mapGroups = showArchived
+    ? maps
+    : maps.filter((group) => !group.archived || group.maps.some((m) => m.id === map.id))
   return (
     <>
       <Section title="Map &amp; drop zone">
         <Field label="Map">
           <Select value={map.id} disabled={disabled} onChange={(e) => setMap(e.target.value)}>
-            {maps.map((group) => (
+            {mapGroups.map((group) => (
               <optgroup key={group.name} label={group.name}>
                 {group.maps.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -441,6 +445,19 @@ export function PlanTab({
               </optgroup>
             ))}
           </Select>
+        </Field>
+        <Field
+          row
+          label={
+            <input
+              type="checkbox"
+              className="accent-accent"
+              checked={showArchived}
+              onChange={(e) => setShowArchived(e.target.checked)}
+            />
+          }
+        >
+          Show archived maps
         </Field>
         <Field label="Drop zone">
           <Select value={dropZone.id} disabled={disabled} onChange={(e) => setDropZone(e.target.value)}>

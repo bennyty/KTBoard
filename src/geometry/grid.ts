@@ -19,6 +19,16 @@ export function gridFor(killzone: string): Grid | undefined {
   return GRIDS[killzone]
 }
 
+/** Plain 1" lattice (fine step = stepIn / 2) used to snap objectives on
+ *  killzones with no battlefield grid of their own. */
+const FALLBACK_OBJECTIVE_GRID: Grid = { offsetIn: 0, stepIn: 2 }
+
+/** The grid to snap objectives against: the killzone's own grid if it has
+ *  one, otherwise a plain 1" fallback lattice. */
+export function objectiveGridFor(killzone: string): Grid {
+  return gridFor(killzone) ?? FALLBACK_OBJECTIVE_GRID
+}
+
 /** The snap lattice is the half-grid: half of the visible grid step. */
 function fineStep(grid: Grid): number {
   return grid.stepIn / 2
@@ -48,6 +58,21 @@ export function snapWall(cursor: Vec, grid: Grid): { center: Vec; rotationDeg: 0
   const dyToHorizontalLine = Math.abs(cursor.y - center.y)
   const rotationDeg = dxToVerticalLine <= dyToHorizontalLine ? 90 : 0
   return { center, rotationDeg }
+}
+
+/** Objective centre = nearest fine intersection, but considering per-axis
+ *  whether the circle's centre or its edges (centre ± radius) land closer to
+ *  a fine line — whichever snap keeps the cursor-facing feature closest to
+ *  the cursor wins, independently for x and y. */
+export function snapObjective(cursor: Vec, grid: Grid, radius: number): Vec {
+  function snapAxisWithEdges(v: number): number {
+    const centerCandidate = snapAxis(v, grid)
+    const lowEdgeCandidate = snapAxis(v - radius, grid) + radius
+    const highEdgeCandidate = snapAxis(v + radius, grid) - radius
+    const candidates = [centerCandidate, lowEdgeCandidate, highEdgeCandidate]
+    return candidates.reduce((best, c) => (Math.abs(c - v) < Math.abs(best - v) ? c : best))
+  }
+  return { x: snapAxisWithEdges(cursor.x), y: snapAxisWithEdges(cursor.y) }
 }
 
 export const WALL_DEF_ID = '-wall'
