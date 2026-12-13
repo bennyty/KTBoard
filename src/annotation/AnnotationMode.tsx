@@ -141,6 +141,19 @@ function TraceLoupe({ image, imgSize, map, cursor, vertex, refPoint }: TraceLoup
   )
 }
 
+/** Monotonic source of per-instance placement ids (session-scoped; stripped on
+ *  export so persisted map JSON keeps its id-free schema). */
+let placementIdCounter = 0
+const genPlacementId = () => `pl-${Date.now().toString(36)}-${placementIdCounter++}`
+
+/** Ensure every placement on a freshly-loaded map carries an instance id. */
+function withPlacementIds(map: AnnotatedMap): AnnotatedMap {
+  return {
+    ...map,
+    placements: map.placements.map((pl) => (pl.id ? pl : { ...pl, id: genPlacementId() })),
+  }
+}
+
 const blankMap: AnnotatedMap = {
   id: 'new-map',
   name: 'New map',
@@ -158,7 +171,7 @@ const blankMap: AnnotatedMap = {
 }
 
 export function AnnotationMode() {
-  const [draftMap, setDraftMap] = useState<AnnotatedMap>(() => structuredClone(DEFAULT_MAP))
+  const [draftMap, setDraftMap] = useState<AnnotatedMap>(() => withPlacementIds(structuredClone(DEFAULT_MAP)))
   const [draftCatalogue, setDraftCatalogue] = useState<KillzoneCatalogue>(() =>
     structuredClone(catalogues[DEFAULT_MAP.killzone]),
   )
@@ -177,10 +190,12 @@ export function AnnotationMode() {
   const [traceShape, setTraceShape] = useState<'polygon' | 'rectangle'>('polygon')
   const [traceVertices, setTraceVertices] = useState<Polygon>([]) // world inches
 
-  // Placement / objective selection + dragging
-  const [selectedPieceId, setSelectedPieceId] = useState<string | null>(null)
+  // Placement / objective selection + dragging. Selection keys off the
+  // placement *instance* id, not the catalogue pieceId (several placements may
+  // share one pieceId, so pieceId can't identify an instance).
+  const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null)
   const [selectedObjectiveId, setSelectedObjectiveId] = useState<string | null>(null)
-  const dragPiece = useRef<{ pieceId: string; offset: Vec } | null>(null)
+  const dragPiece = useRef<{ placementId: string; offset: Vec } | null>(null)
   const dragObjective = useRef<string | null>(null)
   const dragTraceVertexIndex = useRef<number | null>(null)
 
@@ -296,26 +311,38 @@ export function AnnotationMode() {
     }))
   }
 
-  function nudgePlacement(pieceId: string, dx: number, dy: number) {
-    patchPlacement(pieceId, (pl) => ({ x: r3(pl.x + dx), y: r3(pl.y + dy) }))
+  function nudgePlacement(placementId: string, dx: number, dy: number) {
+    patchPlacement(placementId, (pl) => ({ x: r3(pl.x + dx), y: r3(pl.y + dy) }))
   }
 
-  /** Clone a placed piece's catalogue def under a new id and place the copy nearby. */
-  function duplicatePiece(pieceId: string) {
-    const def = draftCatalogue.pieces.find((p) => p.id === pieceId)
-    const pl = draftMap.placements.find((p) => p.pieceId === pieceId)
-    if (!def || !pl) return
-    const newId = `piece-${Date.now()}`
-    const baseName = def.name.replace(/ \(copy( \d+)?\)$/, '')
-    const existingNames = new Set(draftCatalogue.pieces.map((p) => p.name))
-    let name = `${baseName} (copy)`
-    for (let n = 2; existingNames.has(name); n++) name = `${baseName} (copy ${n})`
-    setDraftCatalogue((c) => ({ ...c, pieces: [...c.pieces, { ...def, id: newId, name }] }))
+  /** Place another instance of a placement's catalogue piece nearby. Both
+   *  placements share the same `pieceId` (one catalogue entry, many copies on
+   *  the board); only the new instance id and position differ. */
+  function duplicatePiece(placementId: string) {
+    const pl = draftMap.placements.find((p) => p.id === placementId)
+    if (!pl) return
+    const newId = genPlacementId()
     setDraftMap((m) => ({
       ...m,
-      placements: [...m.placements, { ...pl, pieceId: newId, x: r3(pl.x + 0.5), y: r3(pl.y + 0.5) }],
+      placements: [...m.placements, { ...pl, id: newId, x: r3(pl.x + 0.5), y: r3(pl.y + 0.5) }],
     }))
-    setSelectedPieceId(newId)
+    setSelectedPlacementId(newId)
+  }
+
+  /** Add an instance of a catalogue piece onto the current map, centred on the
+   *  board. The catalogue is untouched — the new placement references the
+   *  existing def by id, so every copy shares one catalogue entry. */
+  function addPieceFromCatalogue(defId: string) {
+    if (!draftCatalogue.pieces.some((p) => p.id === defId)) return
+    const newId = genPlacementId()
+    setDraftMap((m) => ({
+      ...m,
+      placements: [
+        ...m.placements,
+        { id: newId, pieceId: defId, x: r3(m.widthIn / 2), y: r3(m.heightIn / 2), rotationDeg: 0 },
+      ],
+    }))
+    setSelectedPlacementId(newId)
   }
 
   function setPieceKind(pieceId: string, kind: PieceKind) {
@@ -403,7 +430,7 @@ export function AnnotationMode() {
       setDraftCatalogue((c) => ({ ...c, pieces: [...c.pieces, newPiece] }))
       setDraftMap((m) => ({
         ...m,
-        placements: [...m.placements, { pieceId, x: pivot.x, y: pivot.y, rotationDeg: 0 }],
+        placements: [...m.placements, { id: genPlacementId(), pieceId, x: pivot.x, y: pivot.y, rotationDeg: 0 }],
       }))
     } else if (existing) {
       const origin = { x: existing.x, y: existing.y }
@@ -421,7 +448,7 @@ export function AnnotationMode() {
       }))
       setDraftMap((m) => ({
         ...m,
-        placements: [...m.placements, { pieceId, x: pivot.x, y: pivot.y, rotationDeg: 0 }],
+        placements: [...m.placements, { id: genPlacementId(), pieceId, x: pivot.x, y: pivot.y, rotationDeg: 0 }],
       }))
     }
     setTraceVertices([])
@@ -470,7 +497,7 @@ export function AnnotationMode() {
         const c = snapPillar(inches, grid)
         setDraftMap((m) => ({
           ...m,
-          placements: [...m.placements, { pieceId: draftMap.killzone + PILLAR_DEF_ID, x: c.x, y: c.y, rotationDeg: 0 }],
+          placements: [...m.placements, { id: genPlacementId(), pieceId: draftMap.killzone + PILLAR_DEF_ID, x: c.x, y: c.y, rotationDeg: 0 }],
         }))
       } else {
         const { center, rotationDeg } = snapWall(inches, grid)
@@ -480,7 +507,7 @@ export function AnnotationMode() {
             : draftMap.killzone + WALL_DEF_ID
         setDraftMap((m) => ({
           ...m,
-          placements: [...m.placements, { pieceId: wallDefId, x: center.x, y: center.y, rotationDeg }],
+          placements: [...m.placements, { id: genPlacementId(), pieceId: wallDefId, x: center.x, y: center.y, rotationDeg }],
         }))
       }
     } else if (tab === 'zones') setZoneVertices((v) => [...v, inches])
@@ -502,11 +529,11 @@ export function AnnotationMode() {
       return
     }
     if (dragPiece.current) {
-      const { pieceId, offset } = dragPiece.current
+      const { placementId, offset } = dragPiece.current
       const pos = add(pointerPos, offset)
       setDraftMap((m) => ({
         ...m,
-        placements: m.placements.map((pl) => (pl.pieceId === pieceId ? { ...pl, x: pos.x, y: pos.y } : pl)),
+        placements: m.placements.map((pl) => (pl.id === placementId ? { ...pl, x: pos.x, y: pos.y } : pl)),
       }))
     } else if (dragObjective.current) {
       const id = dragObjective.current
@@ -539,17 +566,17 @@ export function AnnotationMode() {
     dragDropZoneVertex.current = null
   }
 
-  function onPiecePointerDown(pieceId: string, e: React.PointerEvent) {
+  function onPiecePointerDown(placementId: string, e: React.PointerEvent) {
     if (tab !== 'place') return
     e.stopPropagation()
-    setSelectedPieceId(pieceId)
-    const pl = draftMap.placements.find((p) => p.pieceId === pieceId)
+    setSelectedPlacementId(placementId)
+    const pl = draftMap.placements.find((p) => p.id === placementId)
     if (!pl) return
     const svg = (e.target as Element).closest('svg') as SVGSVGElement
     svg?.setPointerCapture(e.pointerId)
     // Offset between placement origin and pointer, so the piece doesn't jump.
     const offset = cursorIn ? sub({ x: pl.x, y: pl.y }, cursorIn) : { x: 0, y: 0 }
-    dragPiece.current = { pieceId, offset }
+    dragPiece.current = { placementId, offset }
   }
 
   function onObjectivePointerDown(id: string, e: React.PointerEvent) {
@@ -576,25 +603,25 @@ export function AnnotationMode() {
   }
 
   function rotateSelected(deg: number) {
-    if (!selectedPieceId) return
-    patchPlacement(selectedPieceId, (pl) => ({
+    if (!selectedPlacementId) return
+    patchPlacement(selectedPlacementId, (pl) => ({
       rotationDeg: Math.round((pl.rotationDeg + deg) * 10) / 10,
     }))
   }
 
   // Press "r" to rotate the selected piece 90°, "d" to duplicate it, while placing.
   useEffect(() => {
-    if (tab !== 'place' || !selectedPieceId) return
+    if (tab !== 'place' || !selectedPlacementId) return
     function onKeyDown(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
       if (e.key === 'r') { e.preventDefault(); rotateSelected(90) }
       else if (e.key === 'R') { e.preventDefault(); rotateSelected(-90) }
-      else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); duplicatePiece(selectedPieceId!) }
+      else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); duplicatePiece(selectedPlacementId!) }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [tab, selectedPieceId])
+  }, [tab, selectedPlacementId])
 
   // While the trace-vertex loupe is showing, arrow keys nudge the dragged
   // vertex by 0.25 image pixels (finer than a mouse can reliably place it).
@@ -616,10 +643,10 @@ export function AnnotationMode() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [draggingVertex, draftMap.pxPerInchX, draftMap.pxPerInchY])
 
-  function patchPlacement(pieceId: string, patch: (pl: PiecePlacement) => Partial<PiecePlacement>) {
+  function patchPlacement(placementId: string, patch: (pl: PiecePlacement) => Partial<PiecePlacement>) {
     setDraftMap((m) => ({
       ...m,
-      placements: m.placements.map((pl) => (pl.pieceId === pieceId ? { ...pl, ...patch(pl) } : pl)),
+      placements: m.placements.map((pl) => (pl.id === placementId ? { ...pl, ...patch(pl) } : pl)),
     }))
   }
 
@@ -644,7 +671,7 @@ export function AnnotationMode() {
     try {
       const parsed = JSON.parse(importText)
       if (Array.isArray(parsed.pieces)) setDraftCatalogue(parsed as KillzoneCatalogue)
-      else if (Array.isArray(parsed.placements)) setDraftMap(parsed as AnnotatedMap)
+      else if (Array.isArray(parsed.placements)) setDraftMap(withPlacementIds(parsed as AnnotatedMap))
       else setImportError('JSON is neither an annotated map nor a piece catalogue')
     } catch (e) {
       setImportError(String(e))
@@ -652,8 +679,8 @@ export function AnnotationMode() {
   }
 
 
-  const selectedPlacement = draftMap.placements.find((p) => p.pieceId === selectedPieceId)
-  const selectedDef = draftCatalogue.pieces.find((p) => p.id === selectedPieceId)
+  const selectedPlacement = draftMap.placements.find((p) => p.id === selectedPlacementId)
+  const selectedDef = draftCatalogue.pieces.find((p) => p.id === selectedPlacement?.pieceId)
   const pieceName = (id: string) => draftCatalogue.pieces.find((p) => p.id === id)?.name ?? id
 
   // Wall/pillar hover: when over an existing piece, show the eraser highlight;
@@ -695,11 +722,11 @@ export function AnnotationMode() {
             <Select
               onChange={(e) => {
                 if (e.target.value === '__blank') {
-                  setDraftMap(structuredClone(blankMap))
+                  setDraftMap(withPlacementIds(structuredClone(blankMap)))
                 } else {
                   const m = getMap(e.target.value)
                   if (m) {
-                    setDraftMap(structuredClone(m))
+                    setDraftMap(withPlacementIds(structuredClone(m)))
                     setDraftCatalogue(structuredClone(catalogues[m.killzone]))
                   }
                 }
@@ -939,7 +966,7 @@ export function AnnotationMode() {
                       step={0.1}
                       value={Number(selectedPlacement.x.toFixed(3))}
                       onChange={(e) =>
-                        patchPlacement(selectedPlacement.pieceId, () => ({ x: Number(e.target.value) }))
+                        patchPlacement(selectedPlacement.id!, () => ({ x: Number(e.target.value) }))
                       }
                     />
                   </Field>
@@ -949,21 +976,19 @@ export function AnnotationMode() {
                       step={0.1}
                       value={Number(selectedPlacement.y.toFixed(3))}
                       onChange={(e) =>
-                        patchPlacement(selectedPlacement.pieceId, () => ({ y: Number(e.target.value) }))
+                        patchPlacement(selectedPlacement.id!, () => ({ y: Number(e.target.value) }))
                       }
                     />
                   </Field>
                 </Row>
                 <Row>
-                  <Button onClick={() => nudgePlacement(selectedPlacement.pieceId, -0.05, 0)}>◀ X</Button>
-                  <Button onClick={() => nudgePlacement(selectedPlacement.pieceId, 0.05, 0)}>X ▶</Button>
-                  <Button onClick={() => nudgePlacement(selectedPlacement.pieceId, 0, -0.05)}>▲ Y</Button>
-                  <Button onClick={() => nudgePlacement(selectedPlacement.pieceId, 0, 0.05)}>Y ▼</Button>
+                  <Button onClick={() => nudgePlacement(selectedPlacement.id!, -0.05, 0)}>◀ X</Button>
+                  <Button onClick={() => nudgePlacement(selectedPlacement.id!, 0.05, 0)}>X ▶</Button>
+                  <Button onClick={() => nudgePlacement(selectedPlacement.id!, 0, -0.05)}>▲ Y</Button>
+                  <Button onClick={() => nudgePlacement(selectedPlacement.id!, 0, 0.05)}>Y ▼</Button>
                 </Row>
-                <Button onClick={() => patchPlacement(selectedPlacement.pieceId, (piece) => {
-                  let def = draftCatalogue.pieces.find((p) => p.id === piece.pieceId)
-                  console.log('p', piece);
-                  console.log('d', def);
+                <Button onClick={() => patchPlacement(selectedPlacement.id!, (piece) => {
+                  const def = draftCatalogue.pieces.find((p) => p.id === piece.pieceId)
                   return { x: -(def?.outer[0].x ?? 0) + (draftMap.widthIn/2), y: -(def?.outer[0].y ?? 0) + (draftMap.heightIn/2)}
                 })}>
                   Reset position to footprint origin
@@ -974,7 +999,7 @@ export function AnnotationMode() {
                     step={1}
                     value={selectedPlacement.rotationDeg}
                     onChange={(e) =>
-                      patchPlacement(selectedPlacement.pieceId, () => ({
+                      patchPlacement(selectedPlacement.id!, () => ({
                         rotationDeg: Math.round(Number(e.target.value) * 10) / 10,
                       }))
                     }
@@ -1008,20 +1033,20 @@ export function AnnotationMode() {
             )}
             <List>
               {draftMap.placements.map((pl) => (
-                <ListItem key={pl.pieceId} selected={pl.pieceId === selectedPieceId}>
+                <ListItem key={pl.id} selected={pl.id === selectedPlacementId}>
                   <Input
                     value={pieceName(pl.pieceId)}
                     onChange={(e) => renamePiece(pl.pieceId, e.target.value)}
-                    onFocus={() => setSelectedPieceId(pl.pieceId)}
+                    onFocus={() => setSelectedPlacementId(pl.id!)}
                   />
-                  <Button onClick={() => setSelectedPieceId(pl.pieceId)}>⌖</Button>
-                  <Button title="Duplicate (D)" onClick={() => duplicatePiece(pl.pieceId)}>⧉</Button>
+                  <Button onClick={() => setSelectedPlacementId(pl.id!)}>⌖</Button>
+                  <Button title="Duplicate (D)" onClick={() => duplicatePiece(pl.id!)}>⧉</Button>
                   <Button
                     variant="danger"
                     onClick={() =>
                       setDraftMap((m) => ({
                         ...m,
-                        placements: m.placements.filter((x) => x.pieceId !== pl.pieceId),
+                        placements: m.placements.filter((x) => x.id !== pl.id),
                       }))
                     }
                   >
@@ -1030,6 +1055,32 @@ export function AnnotationMode() {
                 </ListItem>
               ))}
             </List>
+            <div className="mt-3 border-t border-edge pt-2">
+              <Field label="Add from catalogue">
+                <Hint as="span">
+                  Every piece in the {draftMap.killzone} catalogue. Adding drops it on the board centre; a count shows copies already placed.
+                </Hint>
+              </Field>
+              <List>
+                {draftCatalogue.pieces.map((def) => {
+                  const placedCount = draftMap.placements.filter((pl) => pl.pieceId === def.id).length
+                  return (
+                    <ListItem key={def.id}>
+                      <span className="grow truncate text-xs">
+                        {def.name}
+                        <span className="ml-1 text-muted">· {def.kind}</span>
+                        {placedCount > 0 && (
+                          <span className="ml-1 text-muted">({placedCount} placed)</span>
+                        )}
+                      </span>
+                      <Button title="Add to map" onClick={() => addPieceFromCatalogue(def.id)}>
+                        + Add
+                      </Button>
+                    </ListItem>
+                  )
+                })}
+              </List>
+            </div>
           </Section>
         )}
 
@@ -1232,7 +1283,16 @@ export function AnnotationMode() {
               Draft (annotation unverified)
             </Field>
             <Row>
-              <Button onClick={() => download(`${draftMap.id}.json`, draftMap)}>Download map JSON</Button>
+              <Button
+                onClick={() =>
+                  download(`${draftMap.id}.json`, {
+                    ...draftMap,
+                    placements: draftMap.placements.map(({ id: _id, ...rest }) => rest),
+                  })
+                }
+              >
+                Download map JSON
+              </Button>
               <Button onClick={() => download(`${draftMap.killzone}-catalogue.json`, draftCatalogue)}>
                 Download catalogue JSON
               </Button>
@@ -1268,7 +1328,7 @@ export function AnnotationMode() {
           />
           <TerrainLayer
             pieces={pieces}
-            selectedId={selectedPieceId ?? undefined}
+            selectedId={selectedPlacementId ?? undefined}
             onPiecePointerDown={tab === 'place' ? onPiecePointerDown : undefined}
           />
           <ObjectiveLayer

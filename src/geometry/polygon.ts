@@ -125,6 +125,7 @@ export function transformPolygon(poly: Polygon, placement: PiecePlacement): Poly
 export function resolvePiece(def: PieceDef, placement: PiecePlacement): WorldPiece {
   const outer = transformPolygon(def.outer, placement)
   return {
+    placementId: placement.id,
     pieceId: def.id,
     name: def.name,
     kind: def.kind,

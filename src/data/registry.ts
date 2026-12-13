@@ -27,11 +27,11 @@ import tw26_4 from './2026-tombworld-4.json'
 import tw26_5 from './2026-tombworld-5.json'
 import tw26_6 from './2026-tombworld-6.json'
 import armageddon26_1 from './2026-armageddon-1.json'
-// import armageddon26_2 from './2026-armageddon-2.json'
-// import armageddon26_3 from './2026-armageddon-3.json'
-// import armageddon26_4 from './2026-armageddon-4.json'
-// import armageddon26_5 from './2026-armageddon-5.json'
-// import armageddon26_6 from './2026-armageddon-6.json'
+import armageddon26_2 from './2026-armageddon-2.json'
+import armageddon26_3 from './2026-armageddon-3.json'
+import armageddon26_4 from './2026-armageddon-4.json'
+import armageddon26_5 from './2026-armageddon-5.json'
+import armageddon26_6 from './2026-armageddon-6.json'
 import tw1 from './tombworld-1.json'
 import tw2 from './tombworld-2.json'
 import tw3 from './tombworld-3.json'
@@ -81,11 +81,11 @@ export const maps: MapGroup[] = [
     name: 'Armageddon 2026',
     maps: [
       armageddon26_1 as AnnotatedMap,
-      // armageddon26_2 as AnnotatedMap,
-      // armageddon26_3 as AnnotatedMap,
-      // armageddon26_4 as AnnotatedMap,
-      // armageddon26_5 as AnnotatedMap,
-      // armageddon26_6 as AnnotatedMap,
+      armageddon26_2 as AnnotatedMap,
+      armageddon26_3 as AnnotatedMap,
+      armageddon26_4 as AnnotatedMap,
+      armageddon26_5 as AnnotatedMap,
+      armageddon26_6 as AnnotatedMap,
     ]
   },
   {

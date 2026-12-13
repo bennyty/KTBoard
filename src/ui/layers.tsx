@@ -26,9 +26,9 @@ function terrainFill(piece: WorldPiece): string {
   }
 }
 
-function terrainStroke(piece: WorldPiece, selectedId?: string): string {
+function terrainStroke(piece: WorldPiece, selected: boolean): string {
   if (piece.kind === 'wall' || piece.kind === 'pillar') { return 'transparent' }
-  return piece.pieceId === selectedId ? '#ffd54a' : 'rgba(230,230,230,0.8)'
+  return selected ? '#ffd54a' : 'rgba(230,230,230,0.8)'
 }
 
 /** Custom cursor: a door icon, hotspot centred, falling back to the pointer. */
@@ -36,8 +36,9 @@ const DOOR_CLOSED_CURSOR = 'url(/KTBoard/Fa7SolidDoorOpen.svg) 16 16, pointer'
 
 export function TerrainLayer({ pieces, selectedId, onPiecePointerDown, interactive, onOpenDoor }: {
   pieces: WorldPiece[]
+  /** The placement id of the selected instance (WorldPiece.placementId). */
   selectedId?: string
-  onPiecePointerDown?: (pieceId: string, e: React.PointerEvent) => void
+  onPiecePointerDown?: (placementId: string, e: React.PointerEvent) => void
   /** When true (select tool active, board unlocked), Accessible regions can be
    *  double-clicked to open a door. */
   interactive?: boolean
@@ -47,14 +48,18 @@ export function TerrainLayer({ pieces, selectedId, onPiecePointerDown, interacti
     <g>
       {pieces.map((piece, i) => (
         <g
-          key={`${piece.pieceId}-${i}`}
-          onPointerDown={onPiecePointerDown ? (e) => onPiecePointerDown(piece.pieceId, e) : undefined}
+          key={piece.placementId ?? `${piece.pieceId}-${i}`}
+          onPointerDown={
+            onPiecePointerDown && piece.placementId
+              ? (e) => onPiecePointerDown(piece.placementId!, e)
+              : undefined
+          }
           style={onPiecePointerDown ? { cursor: 'grab' } : undefined}
         >
           <polygon
             points={polyPoints(piece.outer)}
             fill={terrainFill(piece)}
-            stroke={terrainStroke(piece, selectedId)}
+            stroke={terrainStroke(piece, piece.placementId == null ? false : piece.placementId === selectedId)}
             strokeWidth={0.05}
           />
           {piece.innerFloor && (

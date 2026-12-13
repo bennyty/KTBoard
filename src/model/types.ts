@@ -32,6 +32,10 @@ export interface KillzoneCatalogue {
 }
 
 export interface PiecePlacement {
+  /** Stable per-instance identity, distinct from `pieceId` (the catalogue
+   *  type). Several placements may share one `pieceId`. Assigned at edit time;
+   *  not required in persisted map JSON. */
+  id?: string
   pieceId: string
   x: number
   y: number
@@ -238,6 +242,8 @@ export interface Plan {
 
 /** A terrain piece resolved to world (killzone) inches. */
 export interface WorldPiece {
+  /** Instance identity of the placement this was resolved from, when known. */
+  placementId?: string
   pieceId: string
   name: string
   kind: PieceKind
