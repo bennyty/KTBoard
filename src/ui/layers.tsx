@@ -297,8 +297,7 @@ export function GridLayer({
       lines.push(<line key={`h${n}`} x1={0} y1={y} x2={widthIn} y2={y} />)
     }
     return <g stroke="rgba(80,220,120,0.5)" strokeWidth={0.02}>{lines}</g>
-  }
-  if (killzone === 'volkus' || killzone === 'armageddon') {
+  } else {
     for (let x = 0; x <= widthIn; x++) {
       lines.push(<line key={`v${x}`} x1={x} y1={0} x2={x} y2={heightIn} />)
     }
@@ -307,5 +306,4 @@ export function GridLayer({
     }
     return <g stroke="rgba(80,220,120,0.5)" strokeWidth={0.02}>{lines}</g>
   }
-  return null
 }

@@ -32,6 +32,12 @@ import armageddon26_3 from './2026-armageddon-3.json'
 import armageddon26_4 from './2026-armageddon-4.json'
 import armageddon26_5 from './2026-armageddon-5.json'
 import armageddon26_6 from './2026-armageddon-6.json'
+import hivesprawl26_1 from './2026-hivesprawl-1.json'
+import hivesprawl26_2 from './2026-hivesprawl-2.json'
+import hivesprawl26_3 from './2026-hivesprawl-3.json'
+import hivesprawl26_4 from './2026-hivesprawl-4.json'
+import hivesprawl26_5 from './2026-hivesprawl-5.json'
+import hivesprawl26_6 from './2026-hivesprawl-6.json'
 import tw1 from './tombworld-1.json'
 import tw2 from './tombworld-2.json'
 import tw3 from './tombworld-3.json'
@@ -59,6 +65,7 @@ import wtc_mechlen_6_1 from './2025-mechlen-6.1.json'
 import wtc_mechlen_6_2 from './2025-mechlen-6.2.json'
 import mechlen_catalogue from './mechlen-catalogue.json'
 import armageddon_catalogue from './armageddon-catalogue.json'
+import hivesprawl_catalogue from './hivesprawl-catalogue.json'
 import one_obj_map from './one-obj-test-map.json'
 
 export const catalogues: Record<string, KillzoneCatalogue> = {
@@ -68,6 +75,7 @@ export const catalogues: Record<string, KillzoneCatalogue> = {
   wtc_itd: wtc_catalogue as KillzoneCatalogue,
   mechlen: mechlen_catalogue as KillzoneCatalogue,
   armageddon: armageddon_catalogue as KillzoneCatalogue,
+  hivesprawl: hivesprawl_catalogue as KillzoneCatalogue,
 }
 
 export interface MapGroup {
@@ -77,6 +85,17 @@ export interface MapGroup {
 }
 
 export const maps: MapGroup[] = [
+  {
+    name: 'Hivesprawl',
+    maps: [
+      hivesprawl26_1 as AnnotatedMap,
+      hivesprawl26_2 as AnnotatedMap,
+      hivesprawl26_3 as AnnotatedMap,
+      hivesprawl26_4 as AnnotatedMap,
+      hivesprawl26_5 as AnnotatedMap,
+      hivesprawl26_6 as AnnotatedMap,
+    ]
+  },
   {
     name: 'Armageddon 2026',
     maps: [
