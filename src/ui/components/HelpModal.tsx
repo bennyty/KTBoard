@@ -67,6 +67,24 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
         </section>
 
         <section>
+          <h3 className="m-0 mb-2 text-lg text-accent-2">Methodology and Sources</h3>
+          <p className="m-0 text-sm">
+            All terrain/objective placement and polygons are hand traced and placed. Occasionally, terrain polygons are placed slightly differently than in the community drawn maps if I believed
+            my placement was more accurate. If you notice any inaccuracies from official material, please submit a{' '}
+            <a
+              href="https://github.com/bennyty/KTBoard/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-2 hover:underline"
+            >
+              bug report
+            </a>.
+            <br />
+            KTBoard is not affiliated with Games Workshop or any other company. The app is built using publicly available information and community resources.
+          </p>
+        </section>
+
+        <section>
           <h3 className="m-0 mb-2 text-lg text-accent-2">Contact</h3>
           <p className="m-0 text-sm">
             Submit{' '}

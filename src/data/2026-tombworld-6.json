@@ -5,11 +5,11 @@
   "image": "/KTBoard/maps/tombworld/tombworld2026_06.png",
   "widthIn": 27.6875,
   "heightIn": 23.875,
-  "pxPerInchX": 37.31,
-  "pxPerInchY": 37.5,
+  "pxPerInchX": 24.66,
+  "pxPerInchY": 24.66,
   "originPx": {
-    "x": 1.45,
-    "y": 0.45
+    "x": 10,
+    "y": 9
   },
   "draft": false,
   "placements": [
@@ -21,38 +21,38 @@
     },
     {
       "pieceId": "piece-1781845443318",
-      "x": 16.885483974568526,
-      "y": 8.196288094675037,
+      "x": 16.920121534313633,
+      "y": 8.157420865918152,
       "rotationDeg": 90
     },
     {
       "pieceId": "piece-1781845472249",
-      "x": 23.722304302695356,
-      "y": 11.989546454757484,
+      "x": 23.304481593558812,
+      "y": 11.983945001201343,
       "rotationDeg": 90
     },
     {
       "pieceId": "piece-1781845505666",
-      "x": 5.17397192968053,
-      "y": 7.3860560502776815,
+      "x": 5.142763831296321,
+      "y": 7.331184668503251,
       "rotationDeg": 0
     },
     {
       "pieceId": "piece-1781845532533",
-      "x": 15.758207853064388,
-      "y": 11.826759862770228,
+      "x": 15.73991739247291,
+      "y": 11.941989764496531,
       "rotationDeg": 0
     },
     {
       "pieceId": "piece-1781845636484",
-      "x": 18.100460706705427,
-      "y": 14.344208539326987,
+      "x": 18.08537107671746,
+      "y": 14.411997558894146,
       "rotationDeg": 0
     },
     {
       "pieceId": "piece-1781845636485",
-      "x": 1.3157704776734545,
-      "y": 10.080594197116799,
+      "x": 1.2252326977456434,
+      "y": 10.015663062017058,
       "rotationDeg": 0
     },
     {
@@ -82,12 +82,6 @@
     {
       "pieceId": "tombworld-wall-access-32",
       "x": 13.84375,
-      "y": 4.3125,
-      "rotationDeg": 0
-    },
-    {
-      "pieceId": "tombworld-wall-access-32",
-      "x": 21.46875,
       "y": 4.3125,
       "rotationDeg": 0
     },
@@ -148,12 +142,6 @@
     {
       "pieceId": "tombworld-wall",
       "x": 17.65625,
-      "y": 4.3125,
-      "rotationDeg": 0
-    },
-    {
-      "pieceId": "tombworld-wall",
-      "x": 25.28125,
       "y": 4.3125,
       "rotationDeg": 0
     },
@@ -267,18 +255,6 @@
     },
     {
       "pieceId": "tombworld-pillar",
-      "x": 27.1875,
-      "y": 4.3125,
-      "rotationDeg": 0
-    },
-    {
-      "pieceId": "tombworld-pillar",
-      "x": 19.5625,
-      "y": 4.3125,
-      "rotationDeg": 0
-    },
-    {
-      "pieceId": "tombworld-pillar",
       "x": 15.75,
       "y": 4.3125,
       "rotationDeg": 0
@@ -298,6 +274,30 @@
     {
       "pieceId": "tombworld-pillar",
       "x": 0.5,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall",
+      "x": 21.46875,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-wall-access-32",
+      "x": 25.28125,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 19.5625,
+      "y": 4.3125,
+      "rotationDeg": 0
+    },
+    {
+      "pieceId": "tombworld-pillar",
+      "x": 27.1875,
       "y": 4.3125,
       "rotationDeg": 0
     }
@@ -371,8 +371,8 @@
       "id": "obj-south",
       "role": "center",
       "center": {
-        "x": 25.28125,
-        "y": 11.9375
+        "x": 25.040228296234492,
+        "y": 11.998244702401609
       }
     }
   ]
